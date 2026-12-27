@@ -3,7 +3,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="VEMARI"><meta name="theme-color" content="#262E41">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?2"><link rel="icon" type="image/png" href="favicon.png?2"><link rel="manifest" href="manifest.json">
 <title>VEMARI · Painel de Gestão</title>
-<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#262E41;color:#fff;font:16px system-ui,sans-serif;padding:24px}
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:flex-start;background:#262E41;color:#fff;font:16px system-ui,sans-serif;padding:11vh 24px 24px}
 main{width:100%;max-width:320px}h1{font-size:24px;margin:0;text-align:center}.sub{opacity:.7;margin:14px 0 26px;text-align:center;font-size:14px}
 input[type=text],input[type=password]{width:100%;padding:13px 16px;margin-bottom:12px;border:0;border-radius:999px;font-size:16px}
 .pw{position:relative}.pw input{padding-right:84px}.ver{position:absolute;right:6px;top:6px;border:0;background:none;color:#262E41;padding:8px 10px;font-size:13px}
@@ -36,12 +36,12 @@ $('f').onsubmit=function(e){e.preventDefault();
  if(!PONTE){$('msg').textContent='O acesso aos dados ainda não foi ligado.';return}
  if(NOVO&&$('s').value!==$('s2').value){$('msg').textContent='As senhas não são iguais.';return}
  if(NOVO&&$('s').value.trim().length<8){$('msg').textContent='Use 8 caracteres ou mais.';return}
- $('go').disabled=true;$('msg').textContent='Entrando…';
- chamar({acao:NOVO?'criar':'entrar',usuario:$('u').value,senha:$('s').value}).then(function(r){$('go').disabled=false;
+ $('go').disabled=true;$('go').textContent=NOVO?'Cadastrando…':'Entrando…';$('msg').textContent='';
+ chamar({acao:NOVO?'criar':'entrar',usuario:$('u').value,senha:$('s').value}).then(function(r){$('go').disabled=false;$('go').textContent=NOVO?'Cadastrar':'Entrar';
   if(!r.token){$('msg').textContent=r.erro||'Não consegui entrar.';return}
   try{($('m').checked?localStorage:sessionStorage).setItem(K,r.token)}catch(_){}
   $('s').value='';abrir()
- }).catch(function(){$('go').disabled=false;$('msg').textContent='O script do Google não respondeu. Tente de novo.'})};
+ }).catch(function(){$('go').disabled=false;$('go').textContent=NOVO?'Cadastrar':'Entrar';$('msg').textContent='O script do Google não respondeu. Tente de novo.'})};
 function abrir(){
  $('f').hidden=true;$('ok').hidden=true;$('msg').textContent='Abrindo o painel…';
  chamar({acao:'ler',token:ler(),range:"'painel_chave'!A1"}).then(function(r){
@@ -51,6 +51,13 @@ function abrir(){
    .then(function(a){return crypto.subtle.decrypt({name:'AES-GCM',iv:a[1].slice(0,12)},a[0],a[1].slice(12))})
    .then(function(t){window.VM_PONTE=PONTE;document.open();document.write(new TextDecoder().decode(t));document.close()})
  }).catch(function(){tela(true);$('msg').textContent='Não consegui abrir o painel. Atualize a página.'})}
+/* senha salva: tocou na sugestão e os dois campos se preencheram, entra sozinho */
+var tocou=false,digitou=false,ultimo='';
+['u','s'].forEach(function(i){$(i).addEventListener('focus',function(){tocou=true});
+ $(i).addEventListener('keydown',function(e){if(e.key&&(e.key.length===1||e.key==='Backspace'))digitou=true})});
+setInterval(function(){var u=$('u').value,s=$('s').value,p=u+'|'+s;
+ if($('f').hidden||NOVO||!tocou||digitou||!u||s.length<8||p===ultimo||$('go').disabled)return;
+ ultimo=p;$('go').click()},300);
 if(ler())abrir();else estado();
 })();
 </script></body></html>
