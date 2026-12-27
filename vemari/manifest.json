@@ -1,1 +1,1 @@
-{"name": "VEMARI", "short_name": "VEMARI", "start_url": "./", "display": "standalone", "background_color": "#14304F", "theme_color": "#14304F", "icons": [{"src": "icone-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icone-512.png", "sizes": "512x512", "type": "image/png"}]}
+{"name": "VEMARI", "short_name": "VEMARI", "start_url": "./", "display": "standalone", "background_color": "#262E41", "theme_color": "#262E41", "icons": [{"src": "icone-192.png?2", "sizes": "192x192", "type": "image/png"}, {"src": "icone-512.png?2", "sizes": "512x512", "type": "image/png"}]}
