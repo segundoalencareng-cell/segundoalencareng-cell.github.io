@@ -16,9 +16,10 @@ label{display:flex;gap:8px;align-items:center;font-size:14px;margin:2px 8px 16px
 <div class="pw" id="c2" hidden><input id="s2" type="password" placeholder="Repita a senha" autocomplete="new-password"></div>
 <label><input type="checkbox" id="m" checked> Manter conectado</label>
 <button class="go" id="go">Entrar</button></form>
-<div id="ok" hidden style="text-align:center"><p>Acesso confirmado. O painel será colocado aqui.</p><button class="go" id="sair">Sair</button></div>
+<div id="ok" hidden style="text-align:center"><button class="go" id="sair">Sair</button></div>
 <p id="msg"></p></main>
 <script>
+(function(){
 var PONTE='https://script.google.com/macros/s/AKfycbzNos_DPshyF_JqbAxcHn2rzvtiN1cLMRgp31s5v2pOqWFehi6YxoMHambHkR_rOovx2Q/exec';
 var $=function(i){return document.getElementById(i)},K='vemari_token';
 function ler(){try{return localStorage.getItem(K)||sessionStorage.getItem(K)}catch(e){return null}}
@@ -38,7 +39,17 @@ $('f').onsubmit=function(e){e.preventDefault();
  chamar({acao:NOVO?'criar':'entrar',usuario:$('u').value,senha:$('s').value}).then(function(r){$('go').disabled=false;
   if(!r.token){$('msg').textContent=r.erro||'Não consegui entrar.';return}
   try{($('m').checked?localStorage:sessionStorage).setItem(K,r.token)}catch(_){}
-  $('s').value='';$('s2').value='';modoNovo(false);$('msg').textContent='';tela(true)
+  $('s').value='';abrir()
  }).catch(function(){$('go').disabled=false;$('msg').textContent='Sem conexão. Tente de novo.'})};
-if(ler())tela(true);else estado();
+function abrir(){
+ $('f').hidden=true;$('ok').hidden=true;$('msg').textContent='Abrindo o painel…';
+ chamar({acao:'ler',token:ler(),range:"'painel_chave'!A1"}).then(function(r){
+  if(r.erro){if(r.erro==='ENTRAR'){sair();$('msg').textContent='Entre novamente.';return}throw new Error(r.erro)}
+  var hx=r.values[0][0].slice(1),k=new Uint8Array(hx.match(/../g).map(function(x){return parseInt(x,16)}));
+  return Promise.all([crypto.subtle.importKey('raw',k,'AES-GCM',false,['decrypt']),fetch('painel.bin',{cache:'no-cache'}).then(function(x){return x.arrayBuffer()})])
+   .then(function(a){return crypto.subtle.decrypt({name:'AES-GCM',iv:a[1].slice(0,12)},a[0],a[1].slice(12))})
+   .then(function(t){window.VM_PONTE=PONTE;document.open();document.write(new TextDecoder().decode(t));document.close()})
+ }).catch(function(){tela(true);$('msg').textContent='Não consegui abrir o painel. Atualize a página.'})}
+if(ler())abrir();else estado();
+})();
 </script></body></html>
