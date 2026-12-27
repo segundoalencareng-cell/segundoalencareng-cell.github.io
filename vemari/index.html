@@ -19,7 +19,7 @@ label{display:flex;gap:8px;align-items:center;font-size:14px;margin:2px 8px 16px
 <div id="ok" hidden style="text-align:center"><p>Acesso confirmado. O painel será colocado aqui.</p><button class="go" id="sair">Sair</button></div>
 <p id="msg"></p></main>
 <script>
-var PONTE='';
+var PONTE='https://script.google.com/macros/s/AKfycbzNos_DPshyF_JqbAxcHn2rzvtiN1cLMRgp31s5v2pOqWFehi6YxoMHambHkR_rOovx2Q/exec';
 var $=function(i){return document.getElementById(i)},K='vemari_token';
 function ler(){try{return localStorage.getItem(K)||sessionStorage.getItem(K)}catch(e){return null}}
 function tela(dentro){$('f').hidden=dentro;$('ok').hidden=!dentro}
